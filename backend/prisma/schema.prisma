@@ -1,0 +1,272 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           BigInt   @id @default(autoincrement())
+  fullName     String   @map("full_name") @db.VarChar(120)
+  email        String   @unique @db.VarChar(190)
+  phone        String?  @db.VarChar(30)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  status       UserStatus @default(active)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  ownedProjects       Project[]        @relation("ProjectOwner")
+  teamMemberships     TeamMember[]
+  invitationsSent     Invitation[]     @relation("InvitationSender")
+  invitationsAccepted Invitation[]     @relation("InvitationAccepter")
+  refreshTokens       RefreshToken[]
+  createdTasks        Task[]           @relation("TaskCreator")
+  updatedTasks        Task[]           @relation("TaskUpdater")
+  taskAssignments     TaskAssignee[]
+  taskActivities      TaskActivity[]
+  managedTeams        Team[]           @relation("TeamManager")
+  notifications       Notification[]
+
+  @@map("users")
+}
+
+enum UserStatus {
+  active
+  disabled
+}
+
+model Project {
+  id          BigInt    @id @default(autoincrement())
+  ownerId     BigInt    @map("owner_id")
+  name        String    @db.VarChar(160)
+  description String?   @db.Text
+  startDate   DateTime? @map("start_date") @db.Date
+  endDate     DateTime? @map("end_date") @db.Date
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  owner      User               @relation("ProjectOwner", fields: [ownerId], references: [id])
+  documents  ProjectDocument[]
+  teams      Team[]
+  tasks      Task[]
+  invitations Invitation[]
+
+  @@map("projects")
+}
+
+model ProjectDocument {
+  id        BigInt   @id @default(autoincrement())
+  projectId BigInt   @map("project_id")
+  title     String   @db.VarChar(160)
+  url       String   @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("project_documents")
+}
+
+model Team {
+  id            BigInt   @id @default(autoincrement())
+  projectId     BigInt?  @map("project_id")
+  name          String   @db.VarChar(160)
+  description   String?  @db.Text
+  managerUserId BigInt?  @map("manager_user_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  project     Project?       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  manager     User?          @relation("TeamManager", fields: [managerUserId], references: [id])
+  members     TeamMember[]
+  invitations Invitation[]
+  tasks       Task[]
+
+  @@map("teams")
+}
+
+model TeamMember {
+  id        BigInt           @id @default(autoincrement())
+  teamId    BigInt           @map("team_id")
+  userId    BigInt           @map("user_id")
+  role      TeamRole
+  status    MemberStatus     @default(active)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+
+  // Relations
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId], name: "uq_team_user")
+  @@map("team_members")
+}
+
+enum TeamRole {
+  admin
+  member
+  reviewer
+}
+
+enum MemberStatus {
+  active
+  invited
+  removed
+}
+
+model Invitation {
+  id               BigInt           @id @default(autoincrement())
+  projectId        BigInt?          @map("project_id")
+  teamId           BigInt           @map("team_id")
+  email            String           @db.VarChar(190)
+  role             TeamRole
+  token            String           @db.Char(36)
+  expiresAt        DateTime         @map("expires_at")
+  status           InvitationStatus @default(pending)
+  invitedByUserId  BigInt           @map("invited_by_user_id")
+  acceptedByUserId BigInt?          @map("accepted_by_user_id")
+  createdAt        DateTime         @default(now()) @map("created_at")
+
+  // Relations
+  project      Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  team         Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  invitedBy    User     @relation("InvitationSender", fields: [invitedByUserId], references: [id])
+  acceptedBy   User?    @relation("InvitationAccepter", fields: [acceptedByUserId], references: [id])
+
+  @@index([email])
+  @@map("invitations")
+}
+
+enum InvitationStatus {
+  pending
+  accepted
+  expired
+  cancelled
+}
+
+model Task {
+  id             BigInt       @id @default(autoincrement())
+  projectId      BigInt       @map("project_id")
+  teamId         BigInt       @map("team_id")
+  title          String       @db.VarChar(200)
+  description    String?      @db.Text
+  status         TaskStatus   @default(todo)
+  priority       TaskPriority @default(medium)
+  dueAt          DateTime?    @map("due_at")
+  resultText     String?      @map("result_text") @db.Text
+  leaderScore    Int?         @map("leader_score")
+  leaderFeedback String?      @map("leader_feedback") @db.Text
+  mentorScore    Int?         @map("mentor_score")
+  mentorFeedback String?      @map("mentor_feedback") @db.Text
+  aiScore        Decimal?     @map("ai_score") @db.Decimal(4, 1)
+  aiReason       String?      @map("ai_reason") @db.Text
+  createdBy      BigInt       @map("created_by")
+  updatedBy      BigInt       @map("updated_by")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  // Relations
+  project    Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  team       Team             @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  creator    User             @relation("TaskCreator", fields: [createdBy], references: [id])
+  updater    User             @relation("TaskUpdater", fields: [updatedBy], references: [id])
+  assignees  TaskAssignee[]
+  activities TaskActivity[]
+
+  @@index([teamId, status, priority, dueAt], name: "idx_team_status_priority_due")
+  @@map("tasks")
+}
+
+enum TaskStatus {
+  todo
+  in_progress @map("in-progress")
+  review
+  done
+}
+
+model Notification {
+  id        BigInt           @id @default(autoincrement())
+  userId    BigInt           @map("user_id")
+  type      NotificationType
+  title     String           @db.VarChar(255)
+  message   String           @db.Text
+  data      Json?            // Extra data (teamId, invitationId, taskId, etc.)
+  isRead    Boolean          @default(false) @map("is_read")
+  createdAt DateTime         @default(now()) @map("created_at")
+  readAt    DateTime?        @map("read_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}
+
+enum NotificationType {
+  team_invitation
+  team_member_added
+  team_member_removed
+  task_assigned
+  task_updated
+  task_completed
+  project_created
+  project_updated
+  comment_added
+  general
+}
+
+
+enum TaskPriority {
+  low
+  medium
+  high
+  critical
+}
+
+model TaskAssignee {
+  id     BigInt @id @default(autoincrement())
+  taskId BigInt @map("task_id")
+  userId BigInt @map("user_id")
+
+  // Relations
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, userId], name: "uq_task_user")
+  @@map("task_assignees")
+}
+
+model TaskActivity {
+  id       BigInt   @id @default(autoincrement())
+  taskId   BigInt   @map("task_id")
+  userId   BigInt   @map("user_id")
+  action   String   @db.VarChar(60)
+  field    String?  @db.VarChar(60)
+  oldValue String?  @map("old_value") @db.Text
+  newValue String?  @map("new_value") @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("task_activity")
+}
+
+model RefreshToken {
+  id        BigInt   @id @default(autoincrement())
+  userId    BigInt   @map("user_id")
+  token     String   @db.VarChar(500)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}

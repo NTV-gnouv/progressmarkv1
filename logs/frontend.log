@@ -1,0 +1,59 @@
+
+> frontend@0.1.0 dev
+> next dev -p 3000
+
+  ▲ Next.js 14.2.33
+  - Local:        http://localhost:3000
+  - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 1379ms
+ ○ Compiling / ...
+ ✓ Compiled / in 1305ms (826 modules)
+ GET / 200 in 1469ms
+ ✓ Compiled in 347ms (369 modules)
+ GET / 200 in 63ms
+ ○ Compiling /login ...
+ ✓ Compiled /login in 524ms (895 modules)
+ ⚠ The "images.domains" configuration is deprecated. Please use "images.remotePatterns" configuration instead.
+ ✓ Compiled /dashboard in 464ms (948 modules)
+ ○ Compiling /dashboard/inbox ...
+ ✓ Compiled /dashboard/inbox in 712ms (966 modules)
+ GET /login 200 in 116ms
+ ○ Compiling /dashboard/teams ...
+ ✓ Compiled /dashboard/teams in 1125ms (1694 modules)
+ ○ Compiling /dashboard/teams/[id] ...
+ ✓ Compiled /dashboard/teams/[id] in 853ms (1716 modules)
+ ○ Compiling /dashboard/projects ...
+ ✓ Compiled /dashboard/projects in 802ms (1726 modules)
+ ○ Compiling /dashboard/projects/[id] ...
+ ✓ Compiled /dashboard/projects/[id] in 932ms (1738 modules)
+ ✓ Compiled in 788ms (1727 modules)
+ ✓ Compiled in 475ms (1727 modules)
+ ✓ Compiled in 567ms (1727 modules)
+ GET /dashboard/teams/7 200 in 220ms
+ ✓ Compiled /login in 228ms (920 modules)
+ ✓ Compiled /dashboard/projects in 449ms (925 modules)
+ ○ Compiling /dashboard/projects/[id]/tasks/[taskId] ...
+ ✓ Compiled /dashboard/projects/[id]/tasks/[taskId] in 697ms (1748 modules)
+ ✓ Compiled in 610ms (1743 modules)
+ ✓ Compiled in 575ms (1743 modules)
+ GET /login 200 in 107ms
+ ✓ Compiled /dashboard/projects in 261ms (918 modules)
+ ✓ Compiled /dashboard/teams in 140ms (924 modules)
+ ○ Compiling /dashboard/tasks ...
+ ✓ Compiled /dashboard/tasks in 904ms (1751 modules)
+ ✓ Compiled / in 190ms (936 modules)
+ GET / 200 in 349ms
+ GET /dashboard 200 in 47ms
+ ✓ Compiled in 697ms (1741 modules)
+ ✓ Compiled in 576ms (1741 modules)
+ ✓ Compiled in 639ms (1741 modules)
+ ✓ Compiled in 481ms (1741 modules)
+ ✓ Compiled in 583ms (1741 modules)
+ GET /login 200 in 121ms
+ ○ Compiling /dashboard ...
+ ✓ Compiled /dashboard in 775ms (914 modules)
+ ✓ Compiled /dashboard/inbox in 446ms (921 modules)
+ ✓ Compiled /dashboard/teams in 250ms (928 modules)
+ ✓ Compiled /dashboard/projects/[id] in 382ms (935 modules)
